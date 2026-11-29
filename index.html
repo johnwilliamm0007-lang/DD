@@ -241,6 +241,8 @@ input::selection,textarea::selection{background:rgba(77,155,255,.5)}
   #mt{font-size:40px}.tag{font-size:12px}
   .mb{padding:9px 12px;font-size:17px}.mb small{font-size:11px}
 }
+#bkb{position:fixed;right:66px;bottom:calc(12px + env(safe-area-inset-bottom));padding:6px 14px;z-index:12;font-size:16px}
+@media (orientation:landscape) and (max-height:520px){#bkb{padding:4px 10px;font-size:14px}}
 </style>
 </head>
 <body>
@@ -285,6 +287,7 @@ input::selection,textarea::selection{background:rgba(77,155,255,.5)}
 <button class="g" id="mus" onclick="toggleMusic()" aria-label="الموسيقى">🎵</button>
 <button class="g hide" id="nxt" onclick="nextSong()" aria-label="الأغنية التالية">⏭</button>
 <button class="g" id="thm" onclick="toggleThemePanel()" aria-label="ألوان الطاولة">🎨</button>
+<button class="g hide" id="bkb" onclick="leaveGame()">🏠 رجوع</button>
 <div id="thmPanel" class="hide"></div>
 <iframe id="scp" title="music" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fmagdy-boshra-617387336%2Fsets%2Fewyp4prqlxmj&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_teaser=false" style="position:fixed;left:-2000px;top:0;width:300px;height:166px;border:0;opacity:0;pointer-events:none;z-index:-1" aria-hidden="true" tabindex="-1"></iframe>
 <div id="mtoast" class="hide"><span id="mtxt"></span> <a id="mlink" href="https://soundcloud.com/magdy-boshra-617387336/sets/ewyp4prqlxmj" target="_blank" rel="noopener">افتحها في ساوند كلاود</a></div>
@@ -1260,6 +1263,16 @@ async function answerOnlineInvite(id,accept){
   conn.on('error',err=>{console.error(err);lobbyStatus('فشل الاتصال. اقفل اللوبي وافتحه وجرب تاني')});
 }
 window.addEventListener('beforeunload',()=>{try{if(fbUser&&fbDB)fbDB.ref('onlinePlayers/'+fbUser.uid).remove();if(onlinePlayersRef)onlinePlayersRef.off();if(onlineInvitesRef)onlineInvitesRef.off();if(onlinePeer)onlinePeer.destroy()}catch(e){}});
+</script>
+<script>
+function leaveGame(){if(confirm('تخرج من اللعبة وترجع للقائمة؟'))backToMenu()}
+(function(){
+  const m=document.getElementById('menu'),l=document.getElementById('onlineLobby'),b=document.getElementById('bkb');
+  const upd=()=>b.classList.toggle('hide',!(m.classList.contains('hide')&&l.classList.contains('hide')));
+  const o=new MutationObserver(upd);
+  [m,l].forEach(x=>o.observe(x,{attributes:true,attributeFilter:['class']}));
+  upd();
+})();
 </script>
 <script src="faces.js"></script>
 </body>
