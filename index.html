@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#061430">
+<meta name="theme-color" content="#061430" id="tc">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,17 +18,18 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-192.png">
 <style>
+:root{--c1:#1a417c;--c2:#112f61;--c3:#0a2147;--c4:#050f26;--bg:#061430;--card:#0b2147}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:#061430;color:#fff;font-family:'Cairo','Segoe UI',Tahoma,system-ui,sans-serif;overflow:hidden}
+html,body{margin:0;height:100%;background:var(--bg);color:#fff;font-family:'Cairo','Segoe UI',Tahoma,system-ui,sans-serif;overflow:hidden}
 button,textarea,input{font-family:inherit}
 #app{height:100vh;height:100dvh;display:flex;flex-direction:column;padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);
  background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .07 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),
- radial-gradient(ellipse 85% 70% at 50% 42%,#1a417c 0%,#112f61 40%,#0a2147 70%,#050f26 100%)}
+ radial-gradient(ellipse 85% 70% at 50% 42%,var(--c1) 0%,var(--c2) 40%,var(--c3) 70%,var(--c4) 100%)}
 .top{display:flex;justify-content:space-between;align-items:center;padding:10px 4px;gap:8px}
 .pill{background:rgba(5,15,38,.55);border:1.5px solid rgba(255,214,102,.55);border-radius:14px;padding:6px 12px;font-weight:700;font-size:15px;box-shadow:0 4px 14px rgba(0,0,0,.35)}
 .opp{text-align:center}
 #oppname{font-weight:700;margin-bottom:4px;color:#e6efff}
-.back{display:inline-block;width:18px;height:40px;margin:0 3px;background:#1c3a6e;border-radius:5px;border:1px solid #12284d}
+.back{display:inline-block;width:18px;height:40px;margin:0 3px;background:var(--c1);border-radius:5px;border:1px solid var(--c4)}
 /* ===== الطاولة ===== */
 #board{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;overflow:hidden;direction:ltr;padding:10px}
 .t{position:relative;display:flex;background:#e4e0d4;border:1px solid #cbc5b3;border-radius:10px;box-shadow:0 3px 8px rgba(0,0,0,.35);flex:none;direction:ltr}
@@ -57,19 +58,19 @@ button,textarea,input{font-family:inherit}
 #hand .t.new{animation:dropIn .4s cubic-bezier(.2,.9,.3,1.15)}
 .bar{display:flex;justify-content:center;gap:10px;padding:8px;min-height:54px;align-items:center;flex-wrap:wrap}
 #msg{text-align:center;min-height:22px;font-weight:800;font-size:18px;color:#ffe08a}
-.ring{width:42px;height:42px;border-radius:50%;background:#0b2147;color:#fff;border:4px solid #4d9bff;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.4)}
+.ring{width:42px;height:42px;border-radius:50%;background:var(--card);color:#fff;border:4px solid #4d9bff;display:flex;align-items:center;justify-content:center;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.4)}
 .ring.low{border-color:#ff5d5d;color:#ff8a8a}
 button{font-weight:700;font-size:16px;background:linear-gradient(180deg,#3b8cf0,#1457b3);color:#fff;border:0;border-radius:14px;padding:11px 20px;box-shadow:0 4px 0 #0e3f82,0 8px 14px rgba(20,80,160,.35)}
 button:active{transform:translateY(2px);box-shadow:0 2px 0 #0e3f82}
 button.g{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(140,180,255,.4);box-shadow:0 4px 0 rgba(0,0,0,.35)}
 .hide{display:none!important}
 .credit{text-align:center;font-size:12px;font-weight:700;color:#cfe0ff;opacity:.7;padding:2px 0 6px}
-.card{background:#0b2147;color:#fff;border:1px solid #1c4180;border-radius:24px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.55)}
+.card{background:var(--card);color:#fff;border:1px solid rgba(140,180,255,.3);border-radius:24px;padding:22px;max-width:420px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.55)}
 .card h2{margin:0 0 14px;font-size:24px;font-weight:800}
 .card>button{display:block;width:100%;margin:8px 0}
 /* ===== قائمة البداية ===== */
 #menu{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:20px;
- background:radial-gradient(circle,rgba(255,255,255,.07) 2px,transparent 2.6px) 0 0/34px 34px,radial-gradient(ellipse 80% 65% at 50% 38%,#1d4a8c 0%,#0e2a5a 55%,#050f26 100%)}
+ background:radial-gradient(circle,rgba(255,255,255,.07) 2px,transparent 2.6px) 0 0/34px 34px,radial-gradient(ellipse 80% 65% at 50% 38%,var(--c1) 0%,var(--c3) 55%,var(--c4) 100%)}
 .mn{display:flex;flex-direction:column;align-items:center;gap:22px;width:min(92vw,390px)}
 .hero{text-align:center}
 .fan{display:flex;justify-content:center;align-items:flex-end;height:150px;margin-bottom:6px}
@@ -86,7 +87,7 @@ button.g{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(140,18
 .mn .by{font-size:13px;font-weight:700;color:#ffe08a;opacity:.85;margin:0}
 /* ===== كارت الفوز ===== */
 .win{position:fixed;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;background:rgba(3,10,25,.72);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
-.win .wc{position:relative;width:min(88vw,380px);text-align:center;padding:28px 22px 22px;border-radius:28px;background:linear-gradient(165deg,#173d78,#0a1d40 78%);border:1.5px solid rgba(255,214,102,.7);box-shadow:0 0 0 6px rgba(255,214,102,.1),0 26px 60px rgba(0,0,0,.65);animation:wpop .5s cubic-bezier(.2,.9,.3,1.2)}
+.win .wc{position:relative;width:min(88vw,380px);text-align:center;padding:28px 22px 22px;border-radius:28px;background:linear-gradient(165deg,var(--c1),var(--c3) 78%);border:1.5px solid rgba(255,214,102,.7);box-shadow:0 0 0 6px rgba(255,214,102,.1),0 26px 60px rgba(0,0,0,.65);animation:wpop .5s cubic-bezier(.2,.9,.3,1.2)}
 .win:not(.won) .wc{border-color:rgba(140,180,255,.45);box-shadow:0 0 0 6px rgba(140,180,255,.08),0 26px 60px rgba(0,0,0,.65)}
 @keyframes wpop{from{transform:scale(.6) translateY(30px);opacity:0}}
 #wt{font-size:74px;line-height:1.1;animation:wfloat 2.2s ease-in-out infinite}
@@ -116,15 +117,30 @@ button.g{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(140,18
 #snd{position:fixed;left:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:6px 12px;z-index:4;font-size:18px}
 #mus,#nxt{position:fixed;bottom:calc(12px + env(safe-area-inset-bottom));padding:6px 12px;z-index:4;font-size:18px}
 #mus{left:120px}#nxt{left:174px}
-#mtoast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;max-width:92vw;background:#0b2147;border:1px solid #ffd666;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#mtoast{position:fixed;left:50%;bottom:calc(70px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:9;max-width:92vw;background:var(--card);border:1px solid #ffd666;border-radius:14px;padding:10px 16px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #mtoast a{color:#ffd666;margin-inline-start:8px;white-space:nowrap}
 #mus.on{border-color:#ffd666;box-shadow:0 0 0 2px rgba(255,214,102,.6),0 4px 0 rgba(0,0,0,.35)}
-#rot{display:none;position:fixed;inset:0;z-index:30;background:#061430;align-items:center;justify-content:center;text-align:center;padding:30px;flex-direction:column;gap:10px}
+#rot{display:none;position:fixed;inset:0;z-index:30;background:var(--bg);align-items:center;justify-content:center;text-align:center;padding:30px;flex-direction:column;gap:10px}
 #rot .ic{font-size:70px;animation:rotp 2s ease-in-out infinite}
 #rot p{font-size:20px;font-weight:800;margin:0}
 #rot small{opacity:.7;font-size:13px}
 @keyframes rotp{0%,30%{transform:rotate(0)}70%,100%{transform:rotate(-90deg)}}
 @media (orientation:portrait) and (max-width:700px){#rot:not(.off){display:flex}}
+/* ===== ألوان الطاولة ===== */
+#thm{position:fixed;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));padding:6px 12px;z-index:12;font-size:18px}
+#thmPanel{position:fixed;right:12px;bottom:calc(62px + env(safe-area-inset-bottom));z-index:12;display:flex;gap:10px;padding:10px 12px;background:rgba(5,15,38,.85);border:1px solid rgba(255,214,102,.5);border-radius:16px;box-shadow:0 10px 30px rgba(0,0,0,.5);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.35);cursor:pointer;flex:none;box-shadow:0 3px 8px rgba(0,0,0,.4)}
+.sw.on{border-color:#ffd666;box-shadow:0 0 0 2px rgba(255,214,102,.5),0 3px 8px rgba(0,0,0,.4);transform:scale(1.12)}
+/* ===== منع النسخ والبحث بالدوسة المطولة ===== */
+html,body,#app,#menu,#hand,#board,.t,.zone,button,.card,.win,#msg,.top,.bar{
+  -webkit-user-select:none;user-select:none;
+  -webkit-touch-callout:none;
+}
+html,body{touch-action:manipulation;overscroll-behavior:none}
+input,textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img{-webkit-user-drag:none;user-drag:none;pointer-events:none}
+::selection{background:transparent}
+input::selection,textarea::selection{background:rgba(77,155,255,.5)}
 /* ===== موبايل بالعرض ===== */
 @media (orientation:landscape) and (max-height:520px){
   #app{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
@@ -147,7 +163,9 @@ button.g{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(140,18
   #wt{font-size:46px}#wh{font-size:26px;margin-top:0}
   .sb b{font-size:30px}.sb{padding:6px}
   #wb{margin-top:10px;padding:9px;font-size:17px}
-  #fsb,#snd,#mus,#nxt{padding:4px 10px;font-size:16px}
+  #fsb,#snd,#mus,#nxt,#thm{padding:4px 10px;font-size:16px}
+  #thmPanel{bottom:calc(50px + env(safe-area-inset-bottom))}
+  .sw{width:28px;height:28px}
   .mn{flex-direction:row;width:min(92vw,720px);gap:40px}
   .hero{flex:1}.acts{flex:1}
   .fan{height:96px}.fan .t{transform-origin:50% 100%}
@@ -174,7 +192,9 @@ button.g{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(140,18
 <button class="g" id="fsb" onclick="toggleFull()">⛶</button>
 <button class="g" id="mus" onclick="toggleMusic()" aria-label="الموسيقى">🎵</button>
 <button class="g hide" id="nxt" onclick="nextSong()" aria-label="الأغنية التالية">⏭</button>
-<iframe id="scp" title="music" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fmagdy-boshra-617387336%2Fsets%2Fewyp4prqlxmj&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_teaser=false" style="position:fixed;left:0;bottom:0;width:300px;height:166px;border:0;opacity:.01;pointer-events:none;z-index:0"></iframe>
+<button class="g" id="thm" onclick="toggleThemePanel()" aria-label="ألوان الطاولة">🎨</button>
+<div id="thmPanel" class="hide"></div>
+<iframe id="scp" title="music" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fmagdy-boshra-617387336%2Fsets%2Fewyp4prqlxmj&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_teaser=false" style="position:fixed;left:-2000px;top:0;width:300px;height:166px;border:0;opacity:0;pointer-events:none;z-index:-1" aria-hidden="true" tabindex="-1"></iframe>
 <div id="mtoast" class="hide"><span id="mtxt"></span> <a id="mlink" href="https://soundcloud.com/magdy-boshra-617387336/sets/ewyp4prqlxmj" target="_blank" rel="noopener">افتحها في ساوند كلاود</a></div>
 <div id="rot" onclick="this.classList.add('off')"><div class="ic">📱</div><p>لف الموبايل بالعرض عشان تلعب</p><small>أو اضغط في أي مكان للمتابعة</small></div>
 <div id="win" class="win hide"><div id="conf"></div><div class="wc"><img id="wimg" class="hide" alt=""><div id="wt">🏆</div><div id="wh"></div><div id="wp"></div><div id="ws"></div><button id="wb" onclick="act(V.me,'again')"></button><button id="wm" class="g hide" onclick="backToMenu()">القائمة الرئيسية</button></div></div>
@@ -216,6 +236,54 @@ button.g{background:rgba(255,255,255,.1);color:#fff;border:1px solid rgba(140,18
 
 <script>
 const $=s=>document.querySelector(s);
+// ---------- منع الدوسة المطولة (نسخ / بحث / قائمة) ----------
+const isField=e=>e.target&&e.target.closest&&e.target.closest('input,textarea');
+document.addEventListener('contextmenu',e=>{if(!isField(e))e.preventDefault()});
+document.addEventListener('selectstart',e=>{if(!isField(e))e.preventDefault()});
+document.addEventListener('dragstart',e=>e.preventDefault());
+document.addEventListener('copy',e=>{if(!isField(e))e.preventDefault()});
+document.addEventListener('gesturestart',e=>e.preventDefault());
+document.addEventListener('selectionchange',()=>{
+  const a=document.activeElement;
+  if(a&&(a.tagName==='INPUT'||a.tagName==='TEXTAREA'))return;
+  const s=window.getSelection&&window.getSelection();
+  if(s&&!s.isCollapsed)s.removeAllRanges();
+});
+// ---------- ألوان الطاولة ----------
+const THEMES=[
+  {n:'أزرق',  c:['#1a417c','#112f61','#0a2147','#050f26','#061430','#0b2147'],sw:'#2a63b8'},
+  {n:'تركواز',c:['#17717a','#0f565f','#0a3d46','#04191f','#051a20','#0a3038'],sw:'#1f9aa6'},
+  {n:'بنفسجي',c:['#4b2f8a','#37226b','#251650','#0d0820','#0f0a24','#201348'],sw:'#6a46c2'},
+  {n:'أخضر',  c:['#1d6b46','#145233','#0d3a25','#04140c','#06180f','#0c3322'],sw:'#2a9a66'},
+  {n:'نبيتي', c:['#7a2a45','#5c1e35','#3f1424','#18060d','#1a0710','#35121f'],sw:'#a8426a'},
+  {n:'رمادي', c:['#3a4458','#2a3243','#1c2230','#0a0d14','#0c0f16','#1a202c'],sw:'#566179'}
+];
+let themeIdx=0;
+function applyTheme(i){
+  const t=THEMES[i];if(!t)return;themeIdx=i;
+  const r=document.documentElement.style;
+  ['--c1','--c2','--c3','--c4','--bg','--card'].forEach((k,j)=>r.setProperty(k,t.c[j]));
+  const m=document.getElementById('tc');if(m)m.setAttribute('content',t.c[4]);
+  try{localStorage.setItem('domino_theme',i)}catch(e){}
+  document.querySelectorAll('#thmPanel .sw').forEach((s,j)=>s.classList.toggle('on',j===i));
+}
+function buildThemePanel(){
+  const p=document.getElementById('thmPanel');p.innerHTML='';
+  THEMES.forEach((t,i)=>{
+    const d=document.createElement('div');d.className='sw';d.title=t.n;
+    d.style.background='radial-gradient(circle at 35% 30%,'+t.sw+','+t.c[2]+')';
+    d.onclick=ev=>{ev.stopPropagation();applyTheme(i)};
+    p.appendChild(d);
+  });
+}
+function toggleThemePanel(){document.getElementById('thmPanel').classList.toggle('hide')}
+document.addEventListener('click',e=>{
+  const p=document.getElementById('thmPanel');
+  if(!p.classList.contains('hide')&&!e.target.closest('#thmPanel,#thm'))p.classList.add('hide');
+});
+buildThemePanel();
+(function(){let i=0;try{i=parseInt(localStorage.getItem('domino_theme'))||0}catch(e){}applyTheme(i>=0&&i<THEMES.length?i:0)})();
+
 const PIPS={0:[],1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 const TARGET=100, TURN=25;
 // ---------- PWA ----------
