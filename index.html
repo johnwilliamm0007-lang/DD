@@ -2,6 +2,14 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
+<script>
+(function(){
+function show(t){var b=document.getElementById('errbox');if(!b){b=document.createElement('div');b.id='errbox';b.style.cssText='position:fixed;top:0;left:0;right:0;z-index:99999;background:#b00020;color:#fff;font:14px monospace;padding:10px;direction:ltr;text-align:left;white-space:pre-wrap;max-height:50vh;overflow:auto';document.documentElement.appendChild(b)}b.textContent+=t+'\n'}
+addEventListener('error',function(e){if(e.message)show(e.message+' | '+String(e.filename).split('/').pop()+':'+e.lineno)});
+addEventListener('load',function(){if(typeof startBot!=='function')show('MAIN CODE DID NOT RUN')});
+})();
+</script>
+
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#061430" id="tc">
 <meta name="mobile-web-app-capable" content="yes">
@@ -1188,4 +1196,98 @@ function safeText(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<
 function lobbyStatus(s){const e=$('#onlineStatus');if(e)e.textContent=s}
 function initOnlineFirebase(){
 if(onlineLobbyReady)return Promise.resolve(true);
-if(!window.firebase){lobbyStatus('
+if(!window.firebase){lobbyStatus('تعذر تحميل Firebase. افحص اتصال الإنترنت.');return Promise.resolve(false)}
+try{if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);fbAuth=firebase.auth();fbDB=firebase.database()}
+catch(e){console.error(e);lobbyStatus('تعذر تشغيل خدمة الأونلاين.');return Promise.resolve(false)}
+return fbAuth.signInAnonymously().then(async cred=>{
+fbUser=cred.user;
+onlinePeer=new Peer(undefined,{debug:0});
+await new Promise((resolve,reject)=>{const timer=setTimeout(()=>reject(new Error('PeerJS timeout')),12000);onlinePeer.once('open',id=>{clearTimeout(timer);onlinePeerId=id;resolve()});onlinePeer.once('error',err=>{clearTimeout(timer);reject(err)})});
+const myRef=fbDB.ref('onlinePlayers/'+fbUser.uid);
+await myRef.onDisconnect().remove();
+await myRef.set({uid:fbUser.uid,name:onlineName,peerId:onlinePeerId,status:'online',updatedAt:firebase.database.ServerValue.TIMESTAMP});
+myRef.on('value',snap=>{if(!snap.exists()&&fbUser&&onlinePeerId)myRef.set({uid:fbUser.uid,name:onlineName,peerId:onlinePeerId,status:'online',updatedAt:firebase.database.ServerValue.TIMESTAMP}).catch(()=>{})});
+onlinePlayersRef=fbDB.ref('onlinePlayers');
+onlinePlayersRef.on('value',snap=>{onlinePlayerCache=snap.val()||{};renderOnlinePlayers()});
+onlineInvitesRef=fbDB.ref('onlineInvites');
+onlineInvitesRef.on('value',snap=>{onlineInviteCache=snap.val()||{};renderOnlineInvites()});
+onlinePeer.on('connection',conn=>{
+const meta=conn.metadata||{};const inviteId=meta.inviteId;
+if(!inviteId){conn.close();return}
+fbDB.ref('onlineInvites/'+inviteId).once('value').then(snap=>{
+const inv=snap.val();
+if(!inv||inv.status!=='accepted'||inv.from!==fbUser.uid||inv.to!==meta.fromUid){conn.close();return}
+setGame(inv.game==='basra'?'basra':'domino');window.onlineOpponentName=inv.fromName||'صاحبك';mode='host';bot=false;ch=null;adapt(conn);
+}).catch(()=>conn.close());
+});
+onlineLobbyReady=true;lobbyStatus('متصل — ظاهر الآن للاعبين الآخرين');renderOnlinePlayers();return true;
+}).catch(err=>{console.error('Online lobby error:',err);lobbyStatus('فشل الاتصال: '+(err.message||'تحقق من إعدادات Firebase وPeerJS'));return false});
+}
+async function openOnlineLobby(){
+$('#menu').classList.add('hide');$('#onlineLobby').classList.remove('hide');
+if(!localStorage.getItem('domino_online_name')){
+$('#nameBox').classList.remove('hide');$('#onlineName').value='';
+lobbyStatus('اكتب اسمك الأول عشان تظهر للاعبين');return;
+}
+$('#nameBox').classList.add('hide');onlineName=localStorage.getItem('domino_online_name');
+lobbyStatus('جاري الاتصال بخدمة الأونلاين...');
+await initOnlineFirebase();
+}
+function closeOnlineLobby(){$('#onlineLobby').classList.add('hide');$('#menu').classList.remove('hide')}
+async function saveOnlineName(){
+const v=$('#onlineName').value.trim().slice(0,18);if(!v){alert('اكتب اسمًا الأول');return}
+onlineName=v;localStorage.setItem('domino_online_name',v);
+$('#nameBox').classList.add('hide');
+lobbyStatus('جاري الاتصال بخدمة الأونلاين...');
+await initOnlineFirebase();
+}
+function renderOnlinePlayers(){
+const box=$('#onlinePlayersList');if(!box)return;
+if(!fbUser){box.innerHTML='<p>جاري الاتصال...</p>';return}
+const arr=Object.values(onlinePlayerCache).filter(p=>p&&p.uid&&p.uid!==fbUser.uid&&p.status==='online'&&p.peerId);
+if(!arr.length){box.innerHTML='<p style="opacity:.75">مفيش لاعبين متصلين حاليًا. خلي صاحبك يفتح اللعبة واللوبي.</p>';return}
+box.innerHTML=arr.map(p=>`<div style="display:flex;align-items:center;gap:8px;justify-content:space-between;padding:10px;margin:7px 0;background:#ffffff10;border:1px solid #ffffff20;border-radius:12px"><div><b>${safeText(p.name||'لاعب')}</b><div style="font-size:11px;opacity:.65">🟢 متصل</div></div><button onclick="sendOnlineInvite('${safeText(p.uid)}','${safeText(p.name||'لاعب')}')">دعوة للعب</button></div>`).join('');
+}
+async function sendOnlineInvite(toUid,toName){
+if(!fbUser||!onlinePeerId){alert('استنى لحد ما الاتصال يكتمل');return}
+if(!onlinePlayerCache[toUid]){alert('اللاعب خرج من اللوبي');return}
+const ref=fbDB.ref('onlineInvites').push();
+await ref.set({id:ref.key,from:fbUser.uid,fromName:onlineName,to:toUid,toName,game,status:'pending',createdAt:firebase.database.ServerValue.TIMESTAMP});
+lobbyStatus('بعتّ دعوة إلى '+toName+' — مستني القبول');
+ref.on('value',snap=>{const v=snap.val();if(v&&v.status==='rejected'){lobbyStatus(toName+' رفض الدعوة');ref.off();setTimeout(()=>ref.remove().catch(()=>{}),10000)}else if(v&&v.status==='accepted'){lobbyStatus(toName+' قبل الدعوة، جاري انتظار اتصال اللاعب...');ref.off();window.onlineOpponentName=toName;mode='host';bot=false;ch=null;setTimeout(()=>{if(!ch)lobbyStatus('الدعوة اتقبلت لكن الاتصال لم يكتمل. جرّب مرة أخرى')},15000)}});
+}
+function renderOnlineInvites(){
+const box=$('#onlineInvitesList');if(!box)return;
+if(!fbUser){box.innerHTML='<p>جاري الاتصال...</p>';return}
+const arr=Object.entries(onlineInviteCache).filter(([id,i])=>i&&i.to===fbUser.uid&&i.status==='pending');
+if(!arr.length){box.innerHTML='<p style="opacity:.75">لا توجد دعوات حاليًا</p>';return}
+box.innerHTML=arr.map(([id,i])=>`<div style="padding:10px;margin:7px 0;background:#ffffff10;border:1px solid #ffffff20;border-radius:12px"><b>${safeText(i.fromName||'لاعب')}</b> دعاك للعب ${i.game==='basra'?'🃏 كوتشينة':'🎲 دومنو'}<div style="display:flex;gap:8px;margin-top:8px"><button style="flex:1" onclick="answerOnlineInvite('${safeText(id)}',true)">قبول</button><button class="g" style="flex:1" onclick="answerOnlineInvite('${safeText(id)}',false)">رفض</button></div></div>`).join('');
+}
+async function answerOnlineInvite(id,accept){
+const ref=fbDB.ref('onlineInvites/'+id);const snap=await ref.once('value');const inv=snap.val();
+if(!inv||inv.to!==fbUser.uid||inv.status!=='pending'){alert('الدعوة انتهت أو لم تعد متاحة');return}
+if(!accept){await ref.update({status:'rejected'});return}
+const player=onlinePlayerCache[inv.from];if(!player||!player.peerId){alert('اللاعب خرج من اللعبة');await ref.update({status:'rejected'});return}
+setGame(inv.game==='basra'?'basra':'domino');window.onlineOpponentName=inv.fromName||'صاحبك';await ref.update({status:'accepted'});lobbyStatus('قبلت الدعوة، جاري الاتصال بـ '+window.onlineOpponentName+'...');
+mode='guest';bot=false;ch=null;
+const conn=onlinePeer.connect(player.peerId,{reliable:true,metadata:{inviteId:id,fromUid:fbUser.uid}});
+conn.on('open',()=>{adapt(conn);$('#onlineLobby').classList.add('hide')});
+conn.on('error',err=>{console.error(err);lobbyStatus('فشل الاتصال. اقفل اللوبي وافتحه وجرب تاني')});
+}
+window.addEventListener('beforeunload',()=>{try{if(fbUser&&fbDB)fbDB.ref('onlinePlayers/'+fbUser.uid).remove();if(onlinePlayersRef)onlinePlayersRef.off();if(onlineInvitesRef)onlineInvitesRef.off();if(onlinePeer)onlinePeer.destroy()}catch(e){}});
+</script>
+<script>
+function leaveGame(){if(confirm('تخرج من اللعبة وترجع للقائمة؟'))backToMenu()}
+(function(){
+const m=document.getElementById('menu'),l=document.getElementById('onlineLobby'),b=document.getElementById('bkb');
+const upd=()=>b.classList.toggle('hide',!(m.classList.contains('hide')&&l.classList.contains('hide')));
+const o=new MutationObserver(upd);
+[m,l].forEach(x=>o.observe(x,{attributes:true,attributeFilter:['class']}));
+upd();
+})();
+</script>
+<script src="faces.js"></script>
+<script src="tawla.js"></script>
+<script src="online-fix.js"></script>
+</body>
+</html>
