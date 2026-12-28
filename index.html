@@ -318,8 +318,6 @@ radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
 /* شكل جديد لزراير القايمة */
 .mn .mb{clip-path:none;border-radius:16px;padding:14px 20px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;column-gap:8px;text-align:center}
 .mn .mb small{grid-column:2}
-.mn .mb::before{grid-column:1;grid-row:1/3;font-size:30px;content:'🎲'}
-.mn .mb.sec::before{content:'🤝'}
 .mn .mb.pri{background:linear-gradient(180deg,#ffd873,#f7b32b);box-shadow:0 5px 0 #a86f0c,0 14px 24px rgba(0,0,0,.35)}
 .mn .mb.sec{background:var(--c3);border:2px solid #ffc94a;box-shadow:0 5px 0 rgba(0,0,0,.4),0 14px 24px rgba(0,0,0,.3)}
 .mn .mb:active{transform:translateY(3px)}
@@ -327,6 +325,8 @@ radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
 .mn .mb{border-radius:0;padding-inline:36px;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)}
 .mn .mb.pri,.mn .mb.pri:active{box-shadow:none}
 .mn .mb.sec{border:0;box-shadow:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><polygon points='7,0 100,0 93,100 0,100' fill='none' stroke='%23ffc94a' stroke-width='5' vector-effect='non-scaling-stroke'/></svg>") 0 0/100% 100%,var(--c3)}
+.mn .mb{display:block;padding-block:20px}
+.mn .mb::before{content:none}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
 </style>
 </head>
@@ -388,8 +388,8 @@ radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
 <div class="gsw"><button id="gdom" class="on" onclick="setGame('domino')">🎲 دومنو</button><button id="gbas" onclick="setGame('basra')">🃏 كوتشينة</button></div>
 </div>
 <div class="acts">
-<button class="mb pri" onclick="startBot()">العب لوحدك<small>ابدأ فورًا ضد الكمبيوتر</small></button>
-<button class="mb sec" onclick="openOnlineLobby()">العب مع صاحبك<small>اتحدى صاحبك وهو متصل دلوقتي</small></button>
+<button class="mb pri" onclick="startBot()">العب لوحدك</button>
+<button class="mb sec" onclick="openOnlineLobby()">العب مع صاحبك</button>
 <button id="inst" class="hide" onclick="installApp()">📲 ثبّت اللعبة على موبايلك</button>
 <button id="rulesBtn" class="hide" onclick="showRules()">📖 قواعد البصرة</button>
 <p class="by" style="text-align:center">تم إنشاء اللعبة بواسطة مينا عاطف</p>
@@ -399,7 +399,7 @@ radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
 
 <div id="onlineLobby" class="hide" style="position:fixed;inset:0;z-index:20;background:rgba(3,10,25,.86);backdrop-filter:blur(8px);padding:16px;overflow:auto">
 <div class="card" style="max-width:520px;margin:4vh auto;text-align:right">
-<h2 style="text-align:center">🌐 اللاعبين أونلاين</h2>
+<h2 style="text-align:center">اللاعبين أونلاين</h2>
 <p id="onlineStatus" style="text-align:center;font-size:13px">جاري الاتصال...</p>
 <div id="nameBox" class="hide">
 <label for="onlineName">اسمك داخل اللعبة (مرة واحدة بس، مش هتقدر تغيره بعد كده)</label>
