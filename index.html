@@ -255,13 +255,88 @@ button{font-size:14px;padding:6px 14px;border-radius:11px}
 #lg{display:block;width:84px;height:84px;margin:0 auto 10px;border-radius:20px;box-shadow:0 8px 20px rgba(0,0,0,.5)}
 @media (orientation:landscape) and (max-height:520px){#lg{width:52px;height:52px;margin-bottom:4px;border-radius:13px}}
 </style>
+<style id="modern">
+/* ===== الشكل العصري: امسح البلوك ده عشان ترجع للقديم ===== */
+:root{--glass:rgba(255,255,255,.07);--line:rgba(255,255,255,.14);--gold:#ffc94a}
+#app{background:radial-gradient(ellipse 90% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
+#menu{background:radial-gradient(ellipse 90% 60% at 50% 30%,var(--c1),var(--c3) 60%,var(--c4))}
+.pill,#oppname{background:var(--glass);border:1px solid var(--line);border-radius:999px;box-shadow:none;backdrop-filter:blur(10px)}
+#oppname{display:inline-block;padding:2px 16px}
+#hand{margin:0 auto;width:fit-content;max-width:100%;padding:18px 18px 12px;background:var(--glass);border:1px solid var(--line);border-radius:26px;backdrop-filter:blur(12px)}
+#hand:empty{display:none}
+#hand .t.ok{box-shadow:0 0 0 3px var(--gold),0 10px 20px rgba(0,0,0,.4)}
+#hand .t.sel{box-shadow:0 0 0 3px #fff,0 14px 24px rgba(0,0,0,.45)}
+#msg,#bmsg{color:var(--gold)}
+.ring{background:transparent;border-width:3px;border-color:var(--gold);box-shadow:none}
+button{background:#3478f6;border-radius:999px;box-shadow:0 6px 16px rgba(0,0,0,.25)}
+button:active{transform:scale(.96);box-shadow:none}
+button.g{background:var(--glass);border:1px solid var(--line);box-shadow:none;backdrop-filter:blur(10px)}
+button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.card,.win .wc{background:color-mix(in srgb,var(--card) 88%,transparent);border:1px solid var(--line);backdrop-filter:blur(18px)}
+.mb{border-radius:22px}
+.mb.pri{color:#2b1c00;background:var(--gold);box-shadow:0 10px 26px rgba(255,190,50,.28)}
+.mb.sec{background:var(--glass);border:1px solid var(--line);box-shadow:none}
+#mt{background:none;color:#fff;filter:none;font-size:56px}
+.gsw{border:1px solid var(--line);border-radius:999px}
+.gsw button{border-radius:999px;box-shadow:none}
+.gsw button.on{background:var(--gold)}
+.sb{background:var(--glass);border-color:var(--line)}
+.credit{opacity:.45}
+/* أزرار مشطوفة من الجنبين */
+.mb,.gsw,.gsw button{border-radius:0;clip-path:polygon(var(--cut) 0,100% 0,calc(100% - var(--cut)) 100%,0 100%)}
+.mb{--cut:28px;border:0;box-shadow:none;padding-inline:36px}
+.mb.pri,.mb.pri:active{box-shadow:none}
+.mb.sec{background:rgba(150,190,255,.2)}
+.gsw{--cut:20px;border:0;padding:4px 10px;background:rgba(150,190,255,.2)}
+.gsw button{--cut:14px;padding-inline:20px}
+.mb:focus-visible,.gsw button:focus-visible{outline-offset:-5px}
+.gsw,#rulesBtn{display:none!important}
+/* لمعة على زراير اللعب */
+.mb{position:relative;overflow:hidden}
+.mb::after{content:'';position:absolute;top:0;bottom:0;left:0;width:30%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-160%) skewX(-20deg);animation:shine 3.5s ease-in-out infinite}
+@keyframes shine{55%,100%{transform:translateX(450%) skewX(-20deg)}}
+@media (prefers-reduced-motion:reduce){.mb::after{display:none}}
+/* زراير اللعبة مشطوفة + من غير أغاني */
+button:not(.mb){border-radius:0;padding-inline:20px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%)}
+button.g:not(.mb){border:0;background:rgba(150,190,255,.22)}
+#snd,#fsb,#thm{padding-inline:16px}
+button:not(.mb):focus-visible{outline-offset:-4px}
+#mus,#nxt,#mtoast,#scp{display:none!important}
+/* الشريط العلوي */
+.pill,#oppname,#boppname{border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 -3px 0 #ffc94a;padding:7px 24px}
+#oppname{color:#fff}
+.back{position:relative;width:22px;height:44px;margin:0 3px;border:0;border-radius:6px;background:linear-gradient(160deg,#fffdf6,#d9d4c4);box-shadow:0 3px 0 #a9a28d,0 6px 12px rgba(0,0,0,.4)}
+.back::before{content:'';position:absolute;left:4px;right:4px;top:50%;height:2px;margin-top:-1px;background:#b9b29c}
+.back::after{content:'';position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#ffc94a}
+/* الزراير السفلية زي الشريط العلوي */
+#snd,#fsb,#thm,#bkb{clip-path:polygon(12px 0,100% 0,calc(100% - 12px) 100%,0 100%);background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.07));box-shadow:inset 0 -3px 0 #ffc94a;padding-block:7px;padding-inline:20px}
+#fsb{left:78px}#bkb{right:78px}
+/* نقش دومنو + إضاءة في الخلفية */
+#app,#menu{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='150' height='150' fill='none' stroke='white' stroke-opacity='.09' stroke-width='2'><g transform='rotate(25 38 40)'><rect x='24' y='12' width='28' height='56' rx='6'/><path d='M28 40h20'/><path d='M32 22h0M44 32h0M38 54h0' stroke-width='5' stroke-linecap='round'/></g><g transform='rotate(-35 112 112)'><rect x='98' y='84' width='28' height='56' rx='6'/><path d='M102 112h20'/><path d='M112 98h0M106 122h0M118 132h0' stroke-width='5' stroke-linecap='round'/></g></svg>"),
+radial-gradient(circle at 12% 15%,rgba(255,201,74,.2),transparent 35%),
+radial-gradient(circle at 90% 85%,rgba(255,255,255,.14),transparent 38%),
+radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
+/* شكل جديد لزراير القايمة */
+.mn .mb{clip-path:none;border-radius:16px;padding:14px 20px;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;column-gap:8px;text-align:center}
+.mn .mb small{grid-column:2}
+.mn .mb::before{grid-column:1;grid-row:1/3;font-size:30px;content:'🎲'}
+.mn .mb.sec::before{content:'🤝'}
+.mn .mb.pri{background:linear-gradient(180deg,#ffd873,#f7b32b);box-shadow:0 5px 0 #a86f0c,0 14px 24px rgba(0,0,0,.35)}
+.mn .mb.sec{background:var(--c3);border:2px solid #ffc94a;box-shadow:0 5px 0 rgba(0,0,0,.4),0 14px 24px rgba(0,0,0,.3)}
+.mn .mb:active{transform:translateY(3px)}
+/* مشطوفة بنفس الميل، والإطار الدهبي ماشي مع الميل */
+.mn .mb{border-radius:0;padding-inline:36px;clip-path:polygon(7% 0,100% 0,93% 100%,0 100%)}
+.mn .mb.pri,.mn .mb.pri:active{box-shadow:none}
+.mn .mb.sec{border:0;box-shadow:none;background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'><polygon points='7,0 100,0 93,100 0,100' fill='none' stroke='%23ffc94a' stroke-width='5' vector-effect='non-scaling-stroke'/></svg>") 0 0/100% 100%,var(--c3)}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+</style>
 </head>
 <body>
 <div id="app">
 <div class="top">
 <div class="pill" id="score">أنت 0 : 0 الخصم</div>
 <div class="opp"><div id="oppname">الخصم</div><div id="opp"></div></div>
-<div class="pill" id="info">البوكس 14</div>
+<div class="pill" id="info">باقي 14</div>
 </div>
 <div id="board"><div class="in" id="bin"></div></div>
 <div id="msg"></div>
@@ -300,7 +375,7 @@ button{font-size:14px;padding:6px 14px;border-radius:11px}
 <button class="g" id="thm" onclick="toggleThemePanel()" aria-label="ألوان الطاولة">🎨</button>
 <button class="g hide" id="bkb" onclick="leaveGame()">🏠 رجوع</button>
 <div id="thmPanel" class="hide"></div>
-<iframe id="scp" title="music" allow="autoplay" src="https://w.soundcloud.com/player/?url=https%3A%2F%2Fsoundcloud.com%2Fmagdy-boshra-617387336%2Fsets%2Fewyp4prqlxmj&auto_play=false&hide_related=true&show_comments=false&show_user=false&show_teaser=false" style="position:fixed;left:-2000px;top:0;width:300px;height:166px;border:0;opacity:0;pointer-events:none;z-index:-1" aria-hidden="true" tabindex="-1"></iframe>
+<iframe id="scp" title="music" allow="autoplay" style="position:fixed;left:-2000px;top:0;width:300px;height:166px;border:0;opacity:0;pointer-events:none;z-index:-1" aria-hidden="true" tabindex="-1"></iframe>
 <div id="mtoast" class="hide"><span id="mtxt"></span> <a id="mlink" href="https://soundcloud.com/magdy-boshra-617387336/sets/ewyp4prqlxmj" target="_blank" rel="noopener">افتحها في ساوند كلاود</a></div>
 <div id="rot" onclick="this.classList.add('off')"><div class="ic">📱</div><p>لف الموبايل بالعرض عشان تلعب</p><small>أو اضغط في أي مكان للمتابعة</small></div>
 <div id="win" class="win hide"><div id="conf"></div><div class="wc"><img id="wimg" class="hide" alt=""><div id="wt">🏆</div><div id="wh"></div><div id="wp"></div><div id="ws"></div><div id="wd"></div><button id="wb" onclick="winAgain()"></button><button id="wm" class="g hide" onclick="backToMenu()">القائمة الرئيسية</button></div></div>
@@ -308,7 +383,6 @@ button{font-size:14px;padding:6px 14px;border-radius:11px}
 <div id="menu">
 <div class="mn">
 <div class="hero">
-<img id="lg" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIj48ZGVmcz4KPHJhZGlhbEdyYWRpZW50IGlkPSJiZyIgY3g9IjUwJSIgY3k9IjQwJSIgcj0iNzUlIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiMxZjRmOTQiLz48c3RvcCBvZmZzZXQ9Ii41NSIgc3RvcC1jb2xvcj0iIzBmMmI1YyIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iIzA1MGYyNiIvPjwvcmFkaWFsR3JhZGllbnQ+CjxsaW5lYXJHcmFkaWVudCBpZD0iZ2QiIHgxPSIwIiB5MT0iMCIgeDI9IjAiIHkyPSIxIj48c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiNmZmYwYTAiLz48c3RvcCBvZmZzZXQ9Ii41IiBzdG9wLWNvbG9yPSIjZjBiNzNhIi8+PHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjYTY3NzEyIi8+PC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJ0bCIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPjxzdG9wIG9mZnNldD0iMCIgc3RvcC1jb2xvcj0iI2ZmZmRmNCIvPjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0iI2RkZDZjMiIvPjwvbGluZWFyR3JhZGllbnQ+CjxmaWx0ZXIgaWQ9InNoIiB4PSItMzAlIiB5PSItMzAlIiB3aWR0aD0iMTYwJSIgaGVpZ2h0PSIxNjAlIj48ZmVEcm9wU2hhZG93IGR4PSIwIiBkeT0iMTAiIHN0ZERldmlhdGlvbj0iMTAiIGZsb29kLWNvbG9yPSIjMDAwIiBmbG9vZC1vcGFjaXR5PSIuNSIvPjwvZmlsdGVyPgo8c3ltYm9sIGlkPSJzMCIgdmlld0JveD0iMCAwIDEwMCAxMDAiPjxwYXRoIGZpbGw9ImN1cnJlbnRDb2xvciIgZD0iTTUwIDRDNTAgNCA4IDM2IDggNTlDOCA3MyAxOSA4MiAzMSA4MkMzOSA4MiA0NSA3OCA0OCA3MkM0OCA4NCA0NCA5MSAzNSA5Nkw2NSA5NkM1NiA5MSA1MiA4NCA1MiA3MkM1NSA3OCA2MSA4MiA2OSA4MkM4MSA4MiA5MiA3MyA5MiA1OUM5MiAzNiA1MCA0IDUwIDRaIi8+PC9zeW1ib2w+CjxzeW1ib2wgaWQ9InMxIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNNTAgOTRDMjAgNzAgNSA1MiA1IDMzQzUgMTcgMTcgNiAzMSA2QzQwIDYgNDcgMTEgNTAgMTlDNTMgMTEgNjAgNiA2OSA2QzgzIDYgOTUgMTcgOTUgMzNDOTUgNTIgODAgNzAgNTAgOTRaIi8+PC9zeW1ib2w+CjxzeW1ib2wgaWQ9InMyIiB2aWV3Qm94PSIwIDAgMTAwIDEwMCI+PHBhdGggZmlsbD0iY3VycmVudENvbG9yIiBkPSJNNTAgM0w4OSA1MEw1MCA5N0wxMSA1MFoiLz48L3N5bWJvbD4KPC9kZWZzPjxyZWN0IHdpZHRoPSI1MTIiIGhlaWdodD0iNTEyIiByeD0iMTEyIiBmaWxsPSJ1cmwoI2JnKSIvPgo8cmVjdCB4PSIxMCIgeT0iMTAiIHdpZHRoPSI0OTIiIGhlaWdodD0iNDkyIiByeD0iMTA0IiBmaWxsPSJub25lIiBzdHJva2U9InVybCgjZ2QpIiBzdHJva2Utd2lkdGg9IjgiLz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgxOTAgMjYyKSByb3RhdGUoLTE2KSIgZmlsdGVyPSJ1cmwoI3NoKSI+PHJlY3QgeD0iLTk1IiB5PSItMTcwIiB3aWR0aD0iMTkwIiBoZWlnaHQ9IjM0MCIgcng9IjI2IiBmaWxsPSJ1cmwoI3RsKSIgc3Ryb2tlPSIjYjliMjliIiBzdHJva2Utd2lkdGg9IjMiLz4KPGxpbmUgeDE9Ii03MCIgeTE9IjAiIHgyPSI3MCIgeTI9IjAiIHN0cm9rZT0iI2IzYWI5NSIgc3Ryb2tlLXdpZHRoPSI1Ii8+PGNpcmNsZSBjeD0iLTMwIiBjeT0iLTEyMiIgcj0iMTUiIGZpbGw9IiMyYjMwM2IiLz48Y2lyY2xlIGN4PSIzMCIgY3k9Ii0xMjIiIHI9IjE1IiBmaWxsPSIjMmIzMDNiIi8+PGNpcmNsZSBjeD0iLTMwIiBjeT0iLTg4IiByPSIxNSIgZmlsbD0iIzJiMzAzYiIvPjxjaXJjbGUgY3g9IjMwIiBjeT0iLTg4IiByPSIxNSIgZmlsbD0iIzJiMzAzYiIvPjxjaXJjbGUgY3g9Ii0zMCIgY3k9Ii01NCIgcj0iMTUiIGZpbGw9IiMyYjMwM2IiLz48Y2lyY2xlIGN4PSIzMCIgY3k9Ii01NCIgcj0iMTUiIGZpbGw9IiMyYjMwM2IiLz48Y2lyY2xlIGN4PSItMzAiIGN5PSI1NCIgcj0iMTUiIGZpbGw9IiMyYjMwM2IiLz48Y2lyY2xlIGN4PSIzMCIgY3k9IjU0IiByPSIxNSIgZmlsbD0iIzJiMzAzYiIvPjxjaXJjbGUgY3g9IjAiIGN5PSI4OCIgcj0iMTUiIGZpbGw9IiMyYjMwM2IiLz48Y2lyY2xlIGN4PSItMzAiIGN5PSIxMjIiIHI9IjE1IiBmaWxsPSIjMmIzMDNiIi8+PGNpcmNsZSBjeD0iMzAiIGN5PSIxMjIiIHI9IjE1IiBmaWxsPSIjMmIzMDNiIi8+PGNpcmNsZSByPSI5IiBmaWxsPSJ1cmwoI2dkKSIvPjwvZz48ZyB0cmFuc2Zvcm09InRyYW5zbGF0ZSgzMzUgMjc4KSByb3RhdGUoMTYpIiBmaWx0ZXI9InVybCgjc2gpIj48cmVjdCB4PSItODUiIHk9Ii0xMjgiIHdpZHRoPSIxNzAiIGhlaWdodD0iMjU2IiByeD0iMjIiIGZpbGw9InVybCgjdGwpIiBzdHJva2U9IiNjZmM4YjIiIHN0cm9rZS13aWR0aD0iMyIvPgo8ZyBzdHlsZT0iY29sb3I6IzFhMWExYSI+PHVzZSBocmVmPSIjczAiIHg9Ii01NiIgeT0iLTU2IiB3aWR0aD0iMTEyIiBoZWlnaHQ9IjExMiIvPjx1c2UgaHJlZj0iI3MwIiB4PSItNzIiIHk9Ii0xMTQiIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIvPjx1c2UgaHJlZj0iI3MwIiB4PSIzNiIgeT0iNzgiIHdpZHRoPSIzNiIgaGVpZ2h0PSIzNiIgdHJhbnNmb3JtPSJyb3RhdGUoMTgwIDU0IDk2KSIvPjwvZz48L2c+PC9zdmc+" alt="">
 <div class="fan" id="fan"></div>
 <h1 id="mt">دومنو</h1>
 <p class="tag" id="tag">1 ضد 1 · أول واحد يوصل 100 نقطة يكسب</p>
@@ -316,7 +390,7 @@ button{font-size:14px;padding:6px 14px;border-radius:11px}
 </div>
 <div class="acts">
 <button class="mb pri" onclick="startBot()">العب لوحدك<small>ابدأ فورًا ضد الكمبيوتر</small></button>
-<button class="mb sec" onclick="openOnlineLobby()">🌐 العب مع صحبك<small>اتحدى صاحبك وهو متصل دلوقتي</small></button>
+<button class="mb sec" onclick="openOnlineLobby()">العب مع صاحبك<small>اتحدى صاحبك وهو متصل دلوقتي</small></button>
 <button id="inst" class="hide" onclick="installApp()">📲 ثبّت اللعبة على موبايلك</button>
 <button id="rulesBtn" class="hide" onclick="showRules()">📖 قواعد البصرة</button>
 <p class="by" style="text-align:center">تم إنشاء اللعبة بواسطة مينا عاطف</p>
@@ -619,7 +693,7 @@ const e=tileEl([a,b],true);e.style.transform=`translateY(${y}px) rotate(${r}deg)
 }
 }
 function setGame(gm){
-game=gm==='basra'?'basra':'domino';
+game='domino';
 try{localStorage.setItem('domino_game',game)}catch(e){}
 $('#mt').textContent=game==='basra'?'كوتشينة':'دومنو';
 $('#tag').textContent=game==='basra'?'بصرة · 1 ضد 1 · أول واحد يوصل 100 نقطة يكسب':'1 ضد 1 · أول واحد يوصل 100 نقطة يكسب';
@@ -794,7 +868,7 @@ function render(v){
 sfx(v);V=v;const m=v.me;
 const mine=v.sc[m],theirs=v.sc[1-m];
 $('#score').textContent=`أنت ${mine} : ${theirs} الخصم (حتى ${TARGET})`;
-$('#info').textContent=`الجولة ${v.rd} · البوكس ${v.by}`;
+$('#info').textContent=`الجولة ${v.rd} · باقي ${v.by}`;
 $('#opp').innerHTML='<span class="back"></span>'.repeat(v.opp);
 const bin=$('#bin');bin.innerHTML='';
 const pb=window._pb||[];let ni=-1;
