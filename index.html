@@ -277,6 +277,7 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .gsw{border:1px solid var(--line);border-radius:999px}
 .gsw button{border-radius:999px;box-shadow:none}
 .gsw button.on{background:var(--gold)}
+.gsw:has(button:only-child){display:none}
 .sb{background:var(--glass);border-color:var(--line)}
 .credit{opacity:.45}
 /* أزرار مشطوفة من الجنبين */
@@ -287,7 +288,6 @@ button:focus-visible{outline:2px solid #fff;outline-offset:3px}
 .gsw{--cut:20px;border:0;padding:4px 10px;background:rgba(150,190,255,.2)}
 .gsw button{--cut:14px;padding-inline:20px}
 .mb:focus-visible,.gsw button:focus-visible{outline-offset:-5px}
-.gsw,#rulesBtn{display:none!important}
 /* لمعة على زراير اللعب */
 .mb{position:relative;overflow:hidden}
 .mb::after{content:'';position:absolute;top:0;bottom:0;left:0;width:30%;pointer-events:none;background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-160%) skewX(-20deg);animation:shine 3.5s ease-in-out infinite}
@@ -389,7 +389,7 @@ radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
 <div class="fan" id="fan"></div>
 <h1 id="mt">دومنو</h1>
 <p class="tag" id="tag">1 ضد 1 · أول واحد يوصل 100 نقطة يكسب</p>
-<div class="gsw"><button id="gdom" class="on" onclick="setGame('domino')">🎲 دومنو</button><button id="gbas" onclick="setGame('basra')">🃏 كوتشينة</button></div>
+<div class="gsw"><button id="gdom" class="on" onclick="setGame('domino')">🎲 دومنو</button></div>
 </div>
 <div class="acts">
 <div class="vsw"><button id="vEg" onclick="setVariant(false)">مصري</button><button id="vAm" onclick="setVariant(true)">أمريكاني</button></div>
@@ -712,12 +712,12 @@ const e=tileEl([a,b],true);e.style.transform=`translateY(${y}px) rotate(${r}deg)
 }
 }
 function setGame(gm){
-game='domino';
+game=gm==='basra'?'domino':gm;
 try{localStorage.setItem('domino_game',game)}catch(e){}
 $('#mt').textContent=game==='basra'?'كوتشينة':'دومنو';
 $('#tag').textContent=game==='basra'?'بصرة · 1 ضد 1 · أول واحد يوصل 100 نقطة يكسب':'1 ضد 1 · أول واحد يوصل 100 نقطة يكسب';
 $('#gdom').classList.toggle('on',game==='domino');
-$('#gbas').classList.toggle('on',game==='basra');
+$('#gbas')?.classList.toggle('on',game==='basra');
 $('#rulesBtn').classList.toggle('hide',game!=='basra');
 buildFan();
 }
@@ -1462,7 +1462,6 @@ upd();
 })();
 </script>
 <script src="faces.js"></script>
-<script src="tawla.js"></script>
 <script src="online-fix.js"></script>
 </body>
 </html>
