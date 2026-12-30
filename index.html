@@ -329,6 +329,9 @@ radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
 #app #hand{padding:11px 10px 7px;border-radius:16px;margin-bottom:6px}
 #oppname{display:none}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition:none!important}}
+.vsw{display:flex;gap:8px;justify-content:center}
+.vsw button{flex:1;background:rgba(150,190,255,.22)}
+.vsw button.on{background:#ffc94a;color:#2b1c00}
 </style>
 </head>
 <body>
@@ -389,6 +392,8 @@ radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
 <div class="gsw"><button id="gdom" class="on" onclick="setGame('domino')">🎲 دومنو</button><button id="gbas" onclick="setGame('basra')">🃏 كوتشينة</button></div>
 </div>
 <div class="acts">
+<div class="vsw"><button id="vEg" onclick="setVariant(false)">مصري</button><button id="vAm" onclick="setVariant(true)">أمريكاني</button></div>
+<button id="amRules" class="g hide" onclick="$('#arules').classList.remove('hide')">قواعد الأمريكاني</button>
 <button class="mb pri" onclick="startBot()">العب لوحدك</button>
 <button class="mb sec" onclick="openOnlineLobby()">العب مع صاحبك</button>
 <button id="inst" class="hide" onclick="installApp()">📲 ثبّت اللعبة على موبايلك</button>
@@ -417,6 +422,20 @@ radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
 </div>
 </div>
 
+<div id="arules" class="hide" onclick="this.classList.add('hide')" style="position:fixed;inset:0;z-index:25;background:rgba(3,10,25,.86);padding:16px;overflow:auto">
+<div class="card" onclick="event.stopPropagation()" style="max-width:480px;margin:3vh auto;text-align:right" dir="rtl">
+<h2>قواعد الدومنو الأمريكاني</h2>
+<ul>
+<li>صاحب أعلى بفة يبدأ بأي حجر. لو مفيش بفات، صاحب أتقل حجر.</li>
+<li>طابق أي طرف مفتوح. لو مش معاك اسحب، ولو السحب خلص فوّت.</li>
+<li>أول بفة بس بتفتح فرعين زيادة لما تتغطى من الناحيتين.</li>
+<li>بعد كل حركة: لو مجموع الأطراف من مضاعفات 5 بتسجله.</li>
+<li>اللي يخلّص أو الأقل في القفلة ياخد نقط الخصم لأقرب 5.</li>
+<li>أول واحد يوصل 150 يكسب.</li>
+</ul>
+<button onclick="$('#arules').classList.add('hide')">تمام</button>
+</div>
+</div>
 <div id="rules" class="hide" onclick="hideRules()" style="position:fixed;inset:0;z-index:25;background:rgba(3,10,25,.86);backdrop-filter:blur(8px);padding:16px;overflow:auto">
 <div class="card" onclick="event.stopPropagation()" style="max-width:480px;margin:3vh auto">
 <h2>📖 قواعد البصرة</h2>
@@ -702,9 +721,17 @@ $('#gbas').classList.toggle('on',game==='basra');
 $('#rulesBtn').classList.toggle('hide',game!=='basra');
 buildFan();
 }
+let variant=false;
+const target=()=>(V?V.am:variant)?150:TARGET;
+function setVariant(a){
+variant=a;try{localStorage.setItem('domino_am',a?1:0)}catch(e){}
+$('#vEg').classList.toggle('on',!a);$('#vAm').classList.toggle('on',a);$('#amRules').classList.toggle('hide',!a);
+$('#tag').textContent=`1 ضد 1 · أول واحد يوصل ${a?150:TARGET} نقطة يكسب`;
+}
 function showRules(){$('#rules').classList.remove('hide')}
 function hideRules(){$('#rules').classList.add('hide')}
 try{setGame(localStorage.getItem('domino_game')||'domino')}catch(e){setGame('domino')}
+try{setVariant(localStorage.getItem('domino_am')==='1')}catch(e){setVariant(false)}
 // ---------- منطق اللعبة (عند الهوست فقط) ----------
 let g,mode,me=0,ch,bot=false;
 const sum=h=>h.reduce((s,t)=>s+t[0]+t[1],0);
@@ -713,13 +740,39 @@ const by=[];for(let i=0;i<=6;i++)for(let j=i;j<=6;j++)by.push([i,j]);
 for(let i=by.length-1;i>0;i--){const k=Math.floor(Math.random()*(i+1));[by[i],by[k]]=[by[k],by[i]]}
 const h=[by.splice(0,7),by.splice(0,7)];
 let best=-1,st=0;h.forEach((hh,p)=>hh.forEach(t=>{const s=t[0]==t[1]?100+t[0]:t[0]+t[1];if(s>best){best=s;st=p}}));
-if(g&&g.rw>=0)st=g.rw;
-g={by,h,board:[],ci:0,cur:st,sc:g?g.sc:[0,0],rd:g?g.rd+1:1,rw:-1,mw:-1,pts:0,drawing:false};
+if(g&&(g.rw===0||g.rw===1))st=g.rw;
+g={am:g?g.am:variant,sp:-1,up:[],dn:[],ev:null,by,h,board:[],ci:0,cur:st,sc:g?g.sc:[0,0],rd:g?g.rd+1:1,rw:-1,mw:-1,pts:0,drawing:false};
 push();botMaybe();
 }
-const L=()=>g.board[0][0], R=()=>g.board[g.board.length-1][1];
-const can=(t,s)=>!g.board.length||(s==0?(t[0]==L()||t[1]==L()):(t[0]==R()||t[1]==R()));
-const has=p=>g.h[p].some(t=>can(t,0)||can(t,1));
+// الجهات: 0 شمال · 1 يمين · 2 فوق · 3 تحت (2 و3 للأمريكاني بس)
+function endVal(v,s){
+if(s==0)return v.board[0][0];
+if(s==1)return v.board[v.board.length-1][1];
+const a=s==2?v.up:v.dn;return a.length?a[a.length-1][1]:v.board[v.sp][0];
+}
+const openSides=v=>v.am&&v.sp>0&&v.sp<v.board.length-1?[0,1,2,3]:[0,1];
+const canOn=(v,t,s)=>!v.board.length||(openSides(v).includes(s)&&(t[0]==endVal(v,s)||t[1]==endVal(v,s)));
+function endsTotal(v){
+const b=v.board;if(!b.length)return 0;
+if(b.length===1)return b[0][0]+b[0][1];
+const val=(t,x)=>t[0]==t[1]?2*x:x;
+let n=val(b[0],b[0][0])+val(b[b.length-1],b[b.length-1][1]);
+for(const a of [v.up,v.dn])if(a.length){const t=a[a.length-1];n+=val(t,t[1])}
+return n;
+}
+function place(v,x,s){
+const flip=[x[1],x[0]];
+if(!v.board.length){v.board.push(x);v.ci=0}
+else{
+const e=endVal(v,s);
+if(s==0){v.board.unshift(x[1]==e?x:flip);v.ci++;if(v.sp>=0)v.sp++}
+else if(s==1)v.board.push(x[0]==e?x:flip);
+else (s==2?v.up:v.dn).push(x[0]==e?x:flip);
+}
+if(v.am&&v.sp<0&&x[0]==x[1])v.sp=s==0?0:v.board.length-1;
+}
+const can=(t,s)=>canOn(g,t,s);
+const has=p=>g.h[p].some(t=>[0,1,2,3].some(s=>can(t,s)));
 function blocked(){return !g.by.length&&!has(0)&&!has(1)}
 function act(p,type,t,s){
 if(mode==='guest'){ch.send(JSON.stringify({t:'a',type,tile:t,side:s}));return}
@@ -729,9 +782,13 @@ if(type==='play'){
 const i=g.h[p].findIndex(x=>(x[0]==t[0]&&x[1]==t[1])||(x[0]==t[1]&&x[1]==t[0]));
 if(i<0||!can(g.h[p][i],s))return;
 let x=g.h[p].splice(i,1)[0];
-if(!g.board.length){g.board.push(x);g.ci=0}
-else if(s==0){g.board.unshift(x[1]==L()?x:[x[1],x[0]]);g.ci++}
-else g.board.push(x[0]==R()?x:[x[1],x[0]]);
+place(g,x,s);
+g.ev=null;
+if(g.am){
+const n=endsTotal(g);
+if(n&&n%5===0){g.sc[p]+=n;g.ev={p,n};
+if(g.sc[p]>=150){g.rw=g.mw=p;g.pts=n;push();return}}
+}
 if(g.h[p].length)g.cur=1-p;
 }else if(type==='draw'){
 if(has(p))return;
@@ -750,10 +807,11 @@ finish();
 function finish(){
 let w=-1;
 if(!g.h[0].length)w=0;else if(!g.h[1].length)w=1;
-else if(blocked())w=sum(g.h[0])<=sum(g.h[1])?0:1;
+else if(blocked()){const a=sum(g.h[0]),b=sum(g.h[1]);w=g.am&&a===b?2:a<=b?0:1}
 if(w>=0){
-g.rw=w;g.pts=sum(g.h[1-w]);g.sc[w]+=g.pts;
-if(g.sc[w]>=TARGET)g.mw=w;else setTimeout(newRound,4500);
+g.rw=w;g.pts=0;
+if(w<2){g.pts=sum(g.h[1-w]);if(g.am)g.pts=Math.round(g.pts/5)*5;g.sc[w]+=g.pts}
+if(w<2&&g.sc[w]>=(g.am?150:TARGET))g.mw=w;else setTimeout(newRound,4500);
 }
 push();botMaybe();
 }
@@ -761,13 +819,14 @@ function botMaybe(){
 if(!bot||g.rw>=0||g.cur!==1||g.drawing)return;
 setTimeout(()=>{
 if(g.rw>=0||g.cur!==1||g.drawing)return;
-let opts=[];g.h[1].forEach(t=>[0,1].forEach(s=>{if(can(t,s))opts.push([t,s])}));
+let opts=[];g.h[1].forEach(t=>[0,1,2,3].forEach(s=>{if(can(t,s))opts.push([t,s])}));
 if(!opts.length){act(1,'draw');return}
-opts.sort((a,b)=>(b[0][0]+b[0][1])-(a[0][0]+a[0][1]));
+const gain=([t,s])=>{if(!g.am)return 0;const c={am:true,sp:g.sp,ci:g.ci,board:[...g.board],up:[...g.up],dn:[...g.dn]};place(c,t,s);const n=endsTotal(c);return n%5?0:n};
+opts.sort((a,b)=>gain(b)-gain(a)||(b[0][0]+b[0][1])-(a[0][0]+a[0][1]));
 act(1,'play',opts[0][0],opts[0][1]);
 },900);
 }
-const view=p=>({hand:g.h[p],opp:g.h[1-p].length,by:g.by.length,board:g.board,ci:g.ci,cur:g.cur,me:p,sc:g.sc,rd:g.rd,rw:g.rw,mw:g.mw,pts:g.pts,dr:!!g.drawing});
+const view=p=>({hand:g.h[p],opp:g.h[1-p].length,by:g.by.length,board:g.board,ci:g.ci,cur:g.cur,me:p,sc:g.sc,rd:g.rd,rw:g.rw,mw:g.mw,pts:g.pts,dr:!!g.drawing,am:g.am,sp:g.sp,up:g.up,dn:g.dn,ev:g.ev});
 function push(){render(view(0));if(mode==='host'&&ch&&ch.readyState==='open')ch.send(JSON.stringify({t:'s',v:view(1)}))}
 // ---------- الصوت ----------
 let V=null,sel=null,tk='',tleft=TURN,tint=null;
@@ -795,11 +854,12 @@ o.connect(gn);gn.connect(a.destination);o.start(t);o.stop(t+.4);
 });
 }
 function sfx(v){
-if(v.rd!==lastRd){lastRd=v.rd;lastB=v.board.length;lastBy=v.by;lastRw=-1;shuffleSnd()}
+const count=v.board.length+v.up.length+v.dn.length;
+if(v.rd!==lastRd){lastRd=v.rd;lastB=count;lastBy=v.by;lastRw=-1;shuffleSnd()}
 else{
-if(v.board.length>lastB)clack();
+if(count>lastB)clack();
 else if(v.by<lastBy)clack(.4,0,1.3);
-lastB=v.board.length;lastBy=v.by;
+lastB=count;lastBy=v.by;
 }
 if(v.rw>=0&&lastRw<0){lastRw=v.rw;chime(v.rw===v.me)}
 }
@@ -832,6 +892,42 @@ let a=1e9,b=1e9,c2=-1e9,d2=-1e9;
 items.forEach(o=>{a=Math.min(a,o.x);b=Math.min(b,o.y);c2=Math.max(c2,o.x+o.w);d2=Math.max(d2,o.y+o.h)});
 return{items,minX:a,minY:b,maxX:c2,maxY:d2};
 }
+// شكل الصليب: كل فرع بيمشي على طول ولما يخبط في حاجة بيلف
+function crossLayout(v,S,maxX,maxY,zones){
+const g=4,items=[];let forced=false;
+const D={E:[1,0],W:[-1,0],S:[0,1],N:[0,-1]};
+const c=v.sp>=0?v.sp:v.ci,t0=v.board[c],d0=t0[0]==t0[1];
+const root={k:'t',i:'b'+c,x:-(d0?S:2*S)/2,y:-(d0?2*S:S)/2,w:d0?S:2*S,h:d0?2*S:S,vert:d0,d:t0};
+items.push(root);
+const hit=r=>items.some(o=>r.x<o.x+o.w+2&&o.x<r.x+r.w+2&&r.y<o.y+o.h+2&&o.y<r.y+r.h+2);
+const out=r=>r.x<-maxX||r.x+r.w>maxX||r.y<-maxY||r.y+r.h>maxY;
+const arm=(list,dir,turns)=>({list,dir,turns,last:root});
+const arms=[
+arm(v.board.slice(c+1).map((t,j)=>({t,id:'b'+(c+1+j)})),'E',['S','W','N']),
+arm(v.board.slice(0,c).reverse().map((t,j)=>({t:[t[1],t[0]],id:'b'+(c-1-j)})),'W',['N','E','S']),
+arm(v.up.map((t,j)=>({t,id:'u'+j})),'N',['E','W','S']),
+arm(v.dn.map((t,j)=>({t,id:'d'+j})),'S',['W','E','N'])];
+zones.forEach(s=>arms[[1,0,2,3][s]].list.push({t:[0,1],z:s}));
+const rectFor=(a,it,dir)=>{
+const db=it.t[0]==it.t[1],hz=D[dir][1]===0,len=db?S:2*S,wid=db?2*S:S;
+const w=hz?len:wid,h=hz?wid:len,p=a.last,[dx,dy]=D[dir];
+let cx=p.x+p.w/2,cy=p.y+p.h/2;
+if(dir!==a.dir&&p!==root){const[ox,oy]=D[a.dir];cx+=ox*Math.max(0,p.w-S)/2;cy+=oy*Math.max(0,p.h-S)/2}
+const x=dx?(dx>0?p.x+p.w+g:p.x-g-w):cx-w/2;
+const y=dy?(dy>0?p.y+p.h+g:p.y-g-h):cy-h/2;
+return{x,y,w,h,vert:hz?db:!db,d:(dir==='W'||dir==='N')&&!db?[it.t[1],it.t[0]]:it.t};
+};
+const n=Math.max(...arms.map(a=>a.list.length));
+for(let k=0;k<n;k++)for(const a of arms){
+const it=a.list[k];if(!it)continue;
+let dir=[a.dir,...a.turns].find(d=>{const r=rectFor(a,it,d);return !hit(r)&&!out(r)});
+if(!dir){forced=true;dir=a.dir}
+const o=rectFor(a,it,dir);
+if(it.z===undefined){o.k='t';o.i=it.id}else{o.k='z';o.s=it.z}
+items.push(o);a.last=o;a.dir=dir;
+}
+return{items,forced,minX:Math.min(...items.map(o=>o.x)),minY:Math.min(...items.map(o=>o.y)),maxX:Math.max(...items.map(o=>o.x+o.w)),maxY:Math.max(...items.map(o=>o.y+o.h))};
+}
 function drawSnake(bin,b,v,ni,two){
 if(!v.board.length){bin.style.cssText='';return}
 const S=(innerHeight<=520&&innerWidth>innerHeight)?30:38;
@@ -839,9 +935,10 @@ const cs=getComputedStyle(b);
 const W=b.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight)-4;
 const H=b.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-4;
 let L,z=1;
-for(const q of [1,.9,.8,.72,.64,.57,.5,.44]){
-z=q;L=snakeLayout(v,S,W/q/2,two);
-if((L.maxY-L.minY)*q<=H)break;
+for(const q of [1,.9,.8,.72,.64,.57,.5,.44,.38,.32]){
+z=q;
+if(v.am){L=crossLayout(v,S,W/q/2,H/q/2,two?sidesFor(sel):[]);if(!L.forced&&(L.maxX-L.minX)*q<=W&&(L.maxY-L.minY)*q<=H)break}
+else{L=snakeLayout(v,S,W/q/2,two);if((L.maxY-L.minY)*q<=H)break}
 }
 const bw=(L.maxX-L.minX)*z,bh=(L.maxY-L.minY)*z;
 bin.style.cssText=`display:block;position:relative;flex:none;width:${bw}px;height:${bh}px;--S:${S}px`;
@@ -851,7 +948,7 @@ L.items.forEach(o=>{
 let e;
 if(o.k==='z'){
 e=document.createElement('div');e.className='zone';
-e.textContent=o.s===0?'◀':'▶';e.onclick=()=>go(o.s);
+e.textContent=['◀','▶','▲','▼'][o.s];e.onclick=()=>go(o.s);
 }else{
 e=tileEl(o.d,o.vert);
 if(o.i===ni)e.classList.add('new');
@@ -867,19 +964,21 @@ addEventListener('resize',()=>{if(V)render(V)});
 function render(v){
 sfx(v);V=v;const m=v.me;
 const mine=v.sc[m],theirs=v.sc[1-m];
-$('#score').textContent=`أنت ${mine} : ${theirs} الخصم (حتى ${TARGET})`;
-$('#info').textContent=`الجولة ${v.rd} · باقي ${v.by}`;
+$('#score').textContent=`أنت ${mine} : ${theirs} الخصم (حتى ${target()})`;
+$('#info').textContent=`الجولة ${v.rd} · باقي ${v.by}`+(v.am?` · الأطراف ${endsTotal(v)}`:'');
 $('#opp').innerHTML='<span class="back"></span>'.repeat(v.opp);
 const bin=$('#bin');bin.innerHTML='';
-const pb=window._pb||[];let ni=-1;
-if(v.rd===window._pr&&v.board.length>pb.length)ni=(!pb[0]||v.board[0][0]!==pb[0][0]||v.board[0][1]!==pb[0][1])?0:v.board.length-1;
-window._pb=v.board.map(t=>t.slice());window._pr=v.rd;
-const two=sel&&v.cur===m&&v.rw<0&&v.board.length>1&&v.hand.some(x=>x[0]==sel[0]&&x[1]==sel[1])&&sidesFor(sel).length===2;
+// الحجر الجديد (عشان الحركة)
+const ids=[...v.board.map(t=>t),...v.up,...v.dn].map(t=>Math.min(...t)+'-'+Math.max(...t));
+const added=window._pr===v.rd?ids.findIndex(k=>!(window._pb||[]).includes(k)):-1;
+const nb=v.board.length,nu=v.up.length;
+const ni=added<0?-1:!v.am?added:added<nb?'b'+added:added<nb+nu?'u'+(added-nb):'d'+(added-nb-nu);
+window._pb=ids;window._pr=v.rd;
+const two=sel&&v.cur===m&&v.rw<0&&(v.am||v.board.length>1)&&v.hand.some(x=>x[0]==sel[0]&&x[1]==sel[1])&&sidesFor(sel).length>1;
 drawSnake(bin,$('#board'),v,ni,two);
 const hand=$('#hand');hand.innerHTML='';
 const myTurn=v.cur===m&&v.rw<0;
-const L_=v.board.length?v.board[0][0]:-1,R_=v.board.length?v.board[v.board.length-1][1]:-1;
-const ok=t=>!v.board.length||t[0]==L_||t[1]==L_||t[0]==R_||t[1]==R_;
+const ok=t=>[0,1,2,3].some(sd=>canOn(v,t,sd));
 const sorted=[...v.hand].sort((a,b)=>(b[0]+b[1])-(a[0]+a[1]));
 const pk=t=>Math.min(t[0],t[1])+'-'+Math.max(t[0],t[1]);
 const prevH=(window._pr2===v.rd&&window._ph)?window._ph:null;
@@ -892,9 +991,10 @@ const any=v.hand.some(ok);
 $('#drawBtn').classList.toggle('hide',!(myTurn&&!any)||v.dr);
 $('#drawBtn').textContent=v.by?'اسحب':'عدّي';
 $('#sides').innerHTML='';
-$('#msg').textContent=v.mw>=0?(v.mw===m?'🏆 كسبت الماتش!':'خسرت الماتش'):v.rw>=0?(v.rw===m?'كسبت الجولة 👏 الجولة الجاية بعد ثواني':'الخصم كسب الجولة'):(myTurn?(two?'اختار الجهة اللي عايزها ◀ ▶':'دورك'):'دور الخصم...');
+$('#msg').textContent=v.mw>=0?(v.mw===m?'🏆 كسبت الماتش!':'خسرت الماتش'):v.rw===2?'الجولة اتقفلت بالتعادل':v.rw>=0?(v.rw===m?'كسبت الجولة 👏 الجولة الجاية بعد ثواني':'الخصم كسب الجولة'):(myTurn?(two?'اختار الجهة اللي عايزها ◀ ▶':'دورك'):'دور الخصم...');
+if(v.am&&v.ev&&v.rw<0)$('#msg').textContent=`${v.ev.p===m?'سجلت':'الخصم سجل'} ${v.ev.n} نقطة 🎯 · ${$('#msg').textContent}`;
 showWin(v);
-const key=v.rd+'-'+v.board.length+'-'+v.by+'-'+v.cur+'-'+v.hand.length;
+const key=v.rd+'-'+v.board.length+'-'+v.up.length+'-'+v.dn.length+'-'+v.by+'-'+v.cur+'-'+v.hand.length;
 if(key!==tk){tk=key;tleft=TURN;sel=null}
 clearInterval(tint);
 if(myTurn){tint=setInterval(()=>{tleft--;ring();if(tleft<=0){clearInterval(tint);auto()}},1000)}
@@ -932,9 +1032,10 @@ const match=v.mw>=0;
 const won=(match?v.mw:v.rw)===v.me;
 setResultImg(won,v.rd+'-'+(match?'m':'r'));
 w.onclick=()=>{if(V&&V.mw<0)w.classList.add('hide')};
-$('#wt').textContent=match?(won?'🏆':'😔'):(won?'🎉':'💪');
-$('#wh').textContent=match?(won?'كسبت الجيم!':'خسرت الجيم'):(won?'كسبت الجولة!':'خسرت الجولة');
-$('#wp').textContent=match?'':(won?'+'+v.pts+' نقطة ليك':'+'+v.pts+' نقطة للخصم')+' · الجولة الجاية بعد ثواني';
+const tie=v.rw===2;
+$('#wt').textContent=match?(won?'🏆':'😔'):(tie?'🤝':won?'🎉':'💪');
+$('#wh').textContent=match?(won?'كسبت الجيم!':'خسرت الجيم'):(tie?'الجولة تعادلت':won?'كسبت الجولة!':'خسرت الجولة');
+$('#wp').textContent=match?'':(tie?'من غير نقط':won?'+'+v.pts+' نقطة ليك':'+'+v.pts+' نقطة للخصم')+' · الجولة الجاية بعد ثواني';
 $('#ws').innerHTML=`<div class="sb me"><small>أنت</small><b>${v.sc[v.me]}</b></div><span class="sep">:</span><div class="sb"><small>الخصم</small><b>${v.sc[1-v.me]}</b></div>`;
 $('#wb').textContent=won?'كمّل 🔥':'جيم تاني 🔥';$('#wb').classList.toggle('hide',!match);$('#wm').classList.toggle('hide',!match);
 w.className='win'+(won?' won':'');
@@ -942,12 +1043,12 @@ if(match&&won&&!winShown)confetti(); else if(!(match&&won))$('#conf').innerHTML=
 winShown=true;
 }
 function ring(on=true){const r=$('#ring');r.textContent=on?tleft:'-';r.classList.toggle('low',tleft<=8)}
-function sidesFor(t){return [0,1].filter(s=>{const L_=V.board[0]?.[0],R_=V.board[V.board.length-1]?.[1];return !V.board.length||(s==0?(t[0]==L_||t[1]==L_):(t[0]==R_||t[1]==R_))})}
+function sidesFor(t){return (V.board.length?openSides(V):[0]).filter(s=>canOn(V,t,s))}
 function pick(t){
 if(!V||V.cur!==V.me||V.rw>=0||V.dr)return;
 const s=sidesFor(t);if(!s.length)return;
 const Lv=V.board[0]?.[0],Rv=V.board[V.board.length-1]?.[1];
-if(s.length===1||V.board.length<=1||Lv===Rv){act(V.me,'play',t,s[0]);return}
+if(s.length===1||(!V.am&&(V.board.length<=1||Lv===Rv))||V.board.length<=1){act(V.me,'play',t,s[0]);return}
 sel=(sel&&sel[0]==t[0]&&sel[1]==t[1])?null:t;render(V);
 }
 function go(s){const t=sel;sel=null;if(t)act(V.me,'play',t,s)}
