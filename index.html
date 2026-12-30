@@ -333,8 +333,22 @@ radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
 .vsw button{flex:1;background:rgba(150,190,255,.22)}
 .vsw button.on{background:#ffc94a;color:#2b1c00}
 </style>
+<style>.ring{display:none!important}</style>
 </head>
 <body>
+<div id="splash">
+<style>
+#splash{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;background:radial-gradient(circle at 50% 40%,#1d4aa8,#061430 70%);transition:opacity .5s}
+#splash b{font-size:clamp(44px,14vh,72px);line-height:1.3;color:#ffc94a;text-shadow:0 4px 0 #7a5200,0 10px 24px #000a;animation:splin .6s cubic-bezier(.2,1.6,.4,1) both}
+#splash div{display:flex;gap:12px;direction:ltr}
+#splash i{width:34px;height:66px;border-radius:7px;box-shadow:0 8px 14px #0008;animation:splhop 1s ease-in-out infinite}
+@keyframes splin{from{transform:scale(.4);opacity:0}}
+@keyframes splhop{30%{transform:translateY(-20px) rotate(8deg)}60%{transform:none}}
+</style>
+<b>دومنو</b>
+<div><i style="animation-delay:0.0s;background:radial-gradient(circle,#14213d 55%,#0000 60%) 50% 25%/10px 10px no-repeat,radial-gradient(circle,#14213d 55%,#0000 60%) 30% 68%/10px 10px no-repeat,radial-gradient(circle,#14213d 55%,#0000 60%) 70% 86%/10px 10px no-repeat,linear-gradient(#c9a24a,#c9a24a) 50% 50%/24px 2px no-repeat,#fff8e7"></i><i style="animation-delay:0.15s;background:radial-gradient(circle,#14213d 55%,#0000 60%) 50% 25%/10px 10px no-repeat,radial-gradient(circle,#14213d 55%,#0000 60%) 30% 68%/10px 10px no-repeat,radial-gradient(circle,#14213d 55%,#0000 60%) 70% 86%/10px 10px no-repeat,linear-gradient(#c9a24a,#c9a24a) 50% 50%/24px 2px no-repeat,#fff8e7"></i><i style="animation-delay:0.3s;background:radial-gradient(circle,#14213d 55%,#0000 60%) 50% 25%/10px 10px no-repeat,radial-gradient(circle,#14213d 55%,#0000 60%) 30% 68%/10px 10px no-repeat,radial-gradient(circle,#14213d 55%,#0000 60%) 70% 86%/10px 10px no-repeat,linear-gradient(#c9a24a,#c9a24a) 50% 50%/24px 2px no-repeat,#fff8e7"></i><i style="animation-delay:0.44999999999999996s;background:radial-gradient(circle,#14213d 55%,#0000 60%) 50% 25%/10px 10px no-repeat,radial-gradient(circle,#14213d 55%,#0000 60%) 30% 68%/10px 10px no-repeat,radial-gradient(circle,#14213d 55%,#0000 60%) 70% 86%/10px 10px no-repeat,linear-gradient(#c9a24a,#c9a24a) 50% 50%/24px 2px no-repeat,#fff8e7"></i><i style="animation-delay:0.6s;background:radial-gradient(circle,#14213d 55%,#0000 60%) 50% 25%/10px 10px no-repeat,radial-gradient(circle,#14213d 55%,#0000 60%) 30% 68%/10px 10px no-repeat,radial-gradient(circle,#14213d 55%,#0000 60%) 70% 86%/10px 10px no-repeat,linear-gradient(#c9a24a,#c9a24a) 50% 50%/24px 2px no-repeat,#fff8e7"></i></div>
+</div>
+<script>setTimeout(function(){var e=document.getElementById('splash');e.style.opacity=0;setTimeout(function(){e.remove()},400)},2300)</script>
 <div id="app">
 <div class="top">
 <div class="pill" id="score">أنت 0 : 0 الخصم</div>
@@ -394,7 +408,7 @@ radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
 <div class="acts">
 <div class="vsw"><button id="vEg" onclick="setVariant(false)">مصري</button><button id="vAm" onclick="setVariant(true)">أمريكاني</button></div>
 <button id="amRules" class="g hide" onclick="$('#arules').classList.remove('hide')">قواعد الأمريكاني</button>
-<button class="mb pri" onclick="startBot()">العب لوحدك</button>
+<button class="mb pri" onclick="pickLevel()">العب لوحدك</button>
 <button class="mb sec" onclick="openOnlineLobby()">العب مع صاحبك</button>
 <button id="inst" class="hide" onclick="installApp()">📲 ثبّت اللعبة على موبايلك</button>
 <button id="rulesBtn" class="hide" onclick="showRules()">📖 قواعد البصرة</button>
@@ -822,7 +836,9 @@ if(g.rw>=0||g.cur!==1||g.drawing)return;
 let opts=[];g.h[1].forEach(t=>[0,1,2,3].forEach(s=>{if(can(t,s))opts.push([t,s])}));
 if(!opts.length){act(1,'draw');return}
 const gain=([t,s])=>{if(!g.am)return 0;const c={am:true,sp:g.sp,ci:g.ci,board:[...g.board],up:[...g.up],dn:[...g.dn]};place(c,t,s);const n=endsTotal(c);return n%5?0:n};
-opts.sort((a,b)=>gain(b)-gain(a)||(b[0][0]+b[0][1])-(a[0][0]+a[0][1]));
+const fit=([t])=>g.h[1].filter(x=>x!==t&&x.some(n=>t.includes(n))).length+(t[0]===t[1]?3:0);
+if(localStorage.getItem('bot_easy')==='1')opts.sort(()=>Math.random()-.5);
+else opts.sort((a,b)=>gain(b)-gain(a)||fit(b)-fit(a)||(b[0][0]+b[0][1])-(a[0][0]+a[0][1]));
 act(1,'play',opts[0][0],opts[0][1]);
 },900);
 }
@@ -997,7 +1013,6 @@ showWin(v);
 const key=v.rd+'-'+v.board.length+'-'+v.up.length+'-'+v.dn.length+'-'+v.by+'-'+v.cur+'-'+v.hand.length;
 if(key!==tk){tk=key;tleft=TURN;sel=null}
 clearInterval(tint);
-if(myTurn){tint=setInterval(()=>{tleft--;ring();if(tleft<=0){clearInterval(tint);auto()}},1000)}
 ring(myTurn);
 }
 let winShown=false;
@@ -1035,7 +1050,7 @@ w.onclick=()=>{if(V&&V.mw<0)w.classList.add('hide')};
 const tie=v.rw===2;
 $('#wt').textContent=match?(won?'🏆':'😔'):(tie?'🤝':won?'🎉':'💪');
 $('#wh').textContent=match?(won?'كسبت الجيم!':'خسرت الجيم'):(tie?'الجولة تعادلت':won?'كسبت الجولة!':'خسرت الجولة');
-$('#wp').textContent=match?'':(tie?'من غير نقط':won?'+'+v.pts+' نقطة ليك':'+'+v.pts+' نقطة للخصم')+' · الجولة الجاية بعد ثواني';
+$('#wp').textContent=match?'':(tie?'من غير نقط':won?'+'+v.pts+' نقطة ليك':'+'+v.pts+' نقطة للخصم');
 $('#ws').innerHTML=`<div class="sb me"><small>أنت</small><b>${v.sc[v.me]}</b></div><span class="sep">:</span><div class="sb"><small>الخصم</small><b>${v.sc[1-v.me]}</b></div>`;
 $('#wb').textContent=won?'كمّل 🔥':'جيم تاني 🔥';$('#wb').classList.toggle('hide',!match);$('#wm').classList.toggle('hide',!match);
 w.className='win'+(won?' won':'');
@@ -1283,7 +1298,6 @@ $('#bcnt').textContent=`أوراقك ${v.cc[0]} · أوراق الخصم ${v.cc[
 const key=v.rd+'-'+v.floor.length+'-'+v.deck+'-'+v.my+'-'+v.hand.length;
 if(key!==bTk){bTk=key;btleft=TURN}
 clearInterval(btint);
-if(mt)btint=setInterval(()=>{btleft--;bRing(true);if(btleft<=0){clearInterval(btint);bAuto()}},1000);
 bRing(mt);
 showBWin(v);
 }
@@ -1463,5 +1477,25 @@ upd();
 </script>
 <script src="faces.js"></script>
 <script src="online-fix.js"></script>
+<style>
+.win .wc{width:min(72vw,300px)!important;padding:14px 16px!important;border-radius:22px}
+#wimg{max-height:38vh!important;width:auto!important;max-width:100%;min-height:110px;margin:0 auto}
+#wt{font-size:40px!important;margin:0}#wh{font-size:22px!important;margin:4px 0}
+#wp{font-size:14px!important;margin:4px auto;padding:4px 10px}#wp:empty{display:none}
+#ws{margin:6px 0!important}#ws b{font-size:26px!important}
+#wd{display:none}#wb,#wm{margin-top:8px!important;padding:8px!important;font-size:16px!important}
+</style>
+<div id="lvl" style="display:none;position:fixed;inset:0;z-index:50;background:#030a19d9;flex-direction:column;align-items:center;justify-content:center;gap:12px">
+<b style="color:#ffc94a;font-size:24px">اختار المستوى</b>
+<button class="g" style="width:220px;padding:12px;font-size:18px" onclick="playLevel(1)">سهل 🙂</button>
+<button class="g" style="width:220px;padding:12px;font-size:18px" onclick="playLevel(0)">صعب 🔥</button>
+<button class="g" style="width:220px;padding:8px" onclick="$('#lvl').style.display='none'">رجوع</button>
+</div>
+<script>
+function pickLevel(){$('#lvl').style.display='flex'}
+function playLevel(e){localStorage.setItem('bot_easy',e);$('#lvl').style.display='none';startBot()}
+let wasMine=false;const oldRender=render;
+render=function(v){oldRender(v);const mine=v.cur===v.me&&v.rw<0;if(mine&&!wasMine&&navigator.vibrate)navigator.vibrate(120);wasMine=mine};
+</script>
 </body>
 </html>
