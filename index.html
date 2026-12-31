@@ -1498,5 +1498,11 @@ let wasMine=false;const oldRender=render;
 render=function(v){oldRender(v);const mine=v.cur===v.me&&v.rw<0;if(mine&&!wasMine&&navigator.vibrate)navigator.vibrate(120);wasMine=mine};
 </script>
 <style>#wp,#ws{display:none!important}</style>
+<style>
+.win .wc,.win:not(.won) .wc{background:none!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+.win{background:radial-gradient(circle at 50% 40%,#123a8cee,#050f2bf5 75%)!important}
+#wh,.win:not(.won) #wh{font-family:'Cairo',sans-serif!important;font-weight:800!important;font-size:clamp(46px,15vh,72px)!important;line-height:1.25;background:none!important;color:#ffc94a!important;-webkit-text-fill-color:#ffc94a!important;text-shadow:0 5px 0 #7a5200,0 12px 30px #000a;filter:none!important}
+#wimg{filter:drop-shadow(0 12px 18px #000a)}
+</style>
 </body>
 </html>
