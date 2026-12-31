@@ -407,7 +407,7 @@ radial-gradient(ellipse 80% 60% at 50% 45%,var(--c1),var(--c3) 65%,var(--c4))}
 </div>
 <div class="acts">
 <div class="vsw"><button id="vEg" onclick="setVariant(false)">مصري</button><button id="vAm" onclick="setVariant(true)">أمريكاني</button></div>
-<button id="amRules" class="g hide" onclick="$('#arules').classList.remove('hide')">قواعد الأمريكاني</button>
+
 <button class="mb pri" onclick="pickLevel()">العب لوحدك</button>
 <button class="mb sec" onclick="openOnlineLobby()">العب مع صاحبك</button>
 <button id="inst" class="hide" onclick="installApp()">📲 ثبّت اللعبة على موبايلك</button>
@@ -739,7 +739,7 @@ let variant=false;
 const target=()=>(V?V.am:variant)?150:TARGET;
 function setVariant(a){
 variant=a;try{localStorage.setItem('domino_am',a?1:0)}catch(e){}
-$('#vEg').classList.toggle('on',!a);$('#vAm').classList.toggle('on',a);$('#amRules').classList.toggle('hide',!a);
+$('#vEg').classList.toggle('on',!a);$('#vAm').classList.toggle('on',a);$('#amRules')?.classList.toggle('hide',!a);
 $('#tag').textContent=`1 ضد 1 · أول واحد يوصل ${a?150:TARGET} نقطة يكسب`;
 }
 function showRules(){$('#rules').classList.remove('hide')}
@@ -1049,7 +1049,7 @@ setResultImg(won,v.rd+'-'+(match?'m':'r'));
 w.onclick=()=>{if(V&&V.mw<0)w.classList.add('hide')};
 const tie=v.rw===2;
 $('#wt').textContent=match?(won?'🏆':'😔'):(tie?'🤝':won?'🎉':'💪');
-$('#wh').textContent=match?(won?'كسبت الجيم!':'خسرت الجيم'):(tie?'الجولة تعادلت':won?'كسبت الجولة!':'خسرت الجولة');
+$('#wh').textContent=tie&&!match?'تعادل':won?'كسبت':'خسرت';
 $('#wp').textContent=match?'':(tie?'من غير نقط':won?'+'+v.pts+' نقطة ليك':'+'+v.pts+' نقطة للخصم');
 $('#ws').innerHTML=`<div class="sb me"><small>أنت</small><b>${v.sc[v.me]}</b></div><span class="sep">:</span><div class="sb"><small>الخصم</small><b>${v.sc[1-v.me]}</b></div>`;
 $('#wb').textContent=won?'كمّل 🔥':'جيم تاني 🔥';$('#wb').classList.toggle('hide',!match);$('#wm').classList.toggle('hide',!match);
@@ -1497,5 +1497,6 @@ function playLevel(e){localStorage.setItem('bot_easy',e);$('#lvl').style.display
 let wasMine=false;const oldRender=render;
 render=function(v){oldRender(v);const mine=v.cur===v.me&&v.rw<0;if(mine&&!wasMine&&navigator.vibrate)navigator.vibrate(120);wasMine=mine};
 </script>
+<style>#wp,#ws{display:none!important}</style>
 </body>
 </html>
